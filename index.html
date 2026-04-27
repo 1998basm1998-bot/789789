@@ -5,14 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>جملة بركات المرتضى</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    
-    <!-- منطقة الطباعة المخفية -->
     <div id="print-area" class="print-only"></div>
 
-    <!-- شاشة تسجيل الدخول -->
     <div id="login-screen" class="screen flex-center glass-bg active no-print">
         <div class="glass-card login-card float-anim">
             <h1 class="glow-text title-font">تسجيل الدخول</h1>
@@ -26,7 +23,6 @@
         </div>
     </div>
 
-    <!-- شاشة الترحيب بالمصطفى -->
     <div id="welcome-screen" class="screen flex-center glass-bg hidden no-print">
         <div class="glass-card welcome-card pulse-anim text-center p-6">
             <h1 class="glow-text text-2xl mb-4">هل صليت على محمد وال محمد اليوم؟</h1>
@@ -34,15 +30,12 @@
         </div>
     </div>
 
-    <!-- واجهة التطبيق الرئيسية -->
     <div id="app-screen" class="screen hidden no-print">
         <header class="app-header glass-panel">
             <h1 class="glow-text">جملة بركات المرتضى</h1>
         </header>
 
         <main id="main-content" class="main-container">
-            
-            <!-- تبويبة 1: المخزون -->
             <div id="tab-inventory" class="tab-content active slide-up">
                 <div class="glass-card mb-4 mt-2">
                     <h2 class="section-title">إضافة مادة جديدة</h2>
@@ -64,7 +57,6 @@
                 </div>
             </div>
 
-            <!-- تبويبة 2: الزبائن -->
             <div id="tab-customers" class="tab-content hidden slide-up">
                 <div id="customers-main-view">
                     <div class="glass-card mb-4 mt-2">
@@ -95,13 +87,11 @@
                             <button class="btn-3d danger text-sm" onclick="app.openSaleFlow('debt')">دين جديد</button>
                         </div>
                     </div>
-                    
                     <h3 class="text-white mb-2 font-bold px-2">المعاملات السابقة</h3>
                     <div id="customer-transactions" class="list-container"></div>
                 </div>
             </div>
 
-            <!-- تبويبة 3: البيع المباشر -->
             <div id="tab-directSale" class="tab-content hidden slide-up">
                 <div id="direct-sale-intro" class="glass-card mt-2">
                     <h2 class="section-title">بيع مباشر</h2>
@@ -113,7 +103,6 @@
                 </div>
             </div>
 
-            <!-- تبويبة 4: الأرباح -->
             <div id="tab-profits" class="tab-content hidden slide-up">
                 <div class="glass-card mt-2 text-center mb-4">
                     <h2 class="text-white mb-2">الأرباح الكلية (آخر 30 يوم)</h2>
@@ -124,10 +113,8 @@
                     <div id="profits-list" class="list-container mt-3"></div>
                 </div>
             </div>
-
         </main>
 
-        <!-- التبويبات السفلية -->
         <nav class="bottom-nav glass-panel">
             <div class="nav-item active" onclick="app.switchTab('inventory', this)">
                 <div class="nav-icon">📦</div><span class="nav-text">المخزون</span>
@@ -144,7 +131,6 @@
         </nav>
     </div>
 
-    <!-- نافذة التسديد -->
     <div id="modal-pay" class="modal-overlay hidden relative z-50">
         <div class="glass-card modal-box slide-up">
             <h2 class="glow-text mb-2">تسديد مبلغ</h2>
@@ -158,7 +144,6 @@
         </div>
     </div>
 
-    <!-- نافذة المبيعات -->
     <div id="modal-sale" class="modal-overlay hidden relative z-50">
         <div class="glass-card modal-box slide-up max-h-sale-modal">
             <h2 id="sale-modal-title" class="glow-text mb-4">نافذة البيع</h2>
@@ -176,7 +161,6 @@
                     <div class="flex justify-between mt-2 text-sm"><span>المتبقي للإضافة كدين:</span><span id="sale-debt-rem" class="font-bold text-[#ef4444]">0</span></div>
                 </div>
             </div>
-            
             <div class="grid-2 gap-3">
                 <button class="btn-3d success" onclick="app.processSale()">تأكيد العملية</button>
                 <button class="btn-3d secondary" onclick="app.closeModal('modal-sale')">إلغاء</button>
@@ -184,7 +168,6 @@
         </div>
     </div>
 
-    <!-- نافذة الإيصال -->
     <div id="modal-receipt" class="modal-overlay hidden relative z-50">
         <div class="glass-card modal-box slide-up text-center">
             <div class="text-4xl mb-2">✅</div>
@@ -197,7 +180,6 @@
         </div>
     </div>
 
-    <!-- التعديل المادة -->
     <div id="modal-edit-item" class="modal-overlay hidden relative z-50">
         <div class="glass-card modal-box slide-up">
             <h2 class="glow-text mb-3">تعديل المادة</h2>
@@ -214,7 +196,6 @@
         </div>
     </div>
     
-    <!-- التعديل زبون -->
     <div id="modal-edit-customer" class="modal-overlay hidden relative z-50">
         <div class="glass-card modal-box slide-up">
             <h2 class="glow-text mb-3">تعديل زبون</h2>
@@ -226,7 +207,6 @@
             </div>
         </div>
     </div>
-
-    <script src="/script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
