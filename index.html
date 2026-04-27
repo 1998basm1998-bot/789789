@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>جملة بركات المرتضى</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    
+    <!-- منطقة الطباعة المخفية -->
+    <div id="print-area" class="print-only"></div>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="login-screen" class="screen flex-center glass-bg active no-print">
+        <div class="glass-card login-card float-anim">
+            <h1 class="glow-text title-font">تسجيل الدخول</h1>
+            <p class="subtitle mt-1 mb-3">نظام المخزون والديون المتقدم</p>
+            <div class="input-container mb-3">
+                <input type="password" id="login-pass" required placeholder=" ">
+                <label>كلمة المرور</label>
+            </div>
+            <button class="btn-3d w-full" onclick="appLogin()">دخول</button>
+            <p id="login-error" class="error-text hidden mt-2">كلمة المرور غير صحيحة</p>
+        </div>
+    </div>
+
+    <!-- شاشة الترحيب بالمصطفى -->
+    <div id="welcome-screen" class="screen flex-center glass-bg hidden no-print">
+        <div class="glass-card welcome-card pulse-anim text-center p-6">
+            <h1 class="glow-text text-2xl mb-4">هل صليت على محمد وال محمد اليوم؟</h1>
+            <p class="text-white mt-2">اللهم صل على محمد وآل محمد</p>
+        </div>
+    </div>
+
+    <!-- واجهة التطبيق الرئيسية -->
+    <div id="app-screen" class="screen hidden no-print">
+        <header class="app-header glass-panel">
+            <h1 class="glow-text">جملة بركات المرتضى</h1>
+        </header>
+
+        <main id="main-content" class="main-container">
+            
+            <!-- تبويبة 1: المخزون -->
+            <div id="tab-inventory" class="tab-content active slide-up">
+                <div class="glass-card mb-4 mt-2">
+                    <h2 class="section-title">إضافة مادة جديدة</h2>
+                    <div class="input-container mb-3"><input type="text" id="inv-name" required placeholder=" "><label>اسم المادة</label></div>
+                    <div class="grid-2 gap-3 mb-3">
+                        <div class="input-container"><input type="number" id="inv-buy" required placeholder=" "><label>سعر الشراء</label></div>
+                        <div class="input-container"><input type="number" id="inv-sell" required placeholder=" "><label>سعر البيع</label></div>
+                    </div>
+                    <div class="input-container mb-3"><input type="number" id="inv-qty" required placeholder=" "><label>الكمية</label></div>
+                    <button class="btn-3d success w-full" onclick="app.addItem()">حفظ المادة</button>
+                </div>
+                
+                <div class="glass-card">
+                    <div class="input-container mb-3">
+                        <input type="text" id="inv-search" oninput="app.renderItems()" required placeholder=" ">
+                        <label>بحث عن مادة (من أول حرف)</label>
+                    </div>
+                    <div id="inventory-list" class="list-container"></div>
+                </div>
+            </div>
+
+            <!-- تبويبة 2: الزبائن -->
+            <div id="tab-customers" class="tab-content hidden slide-up">
+                <div id="customers-main-view">
+                    <div class="glass-card mb-4 mt-2">
+                        <h2 class="section-title">إضافة زبون جديد</h2>
+                        <div class="input-container mb-3"><input type="text" id="cust-name" required placeholder=" "><label>اسم الزبون</label></div>
+                        <div class="input-container mb-3"><input type="text" id="cust-phone" oninput="app.formatPhone(this)" value="7" required placeholder=" "><label>رقم الزبون</label></div>
+                        <div class="input-container mb-3"><input type="text" id="cust-details" required placeholder=" "><label>التفاصيل (اختياري)</label></div>
+                        <button class="btn-3d success w-full" onclick="app.addCustomer()">حفظ الزبون</button>
+                    </div>
+                    
+                    <div class="glass-card">
+                        <div class="input-container mb-3">
+                            <input type="text" id="cust-search" oninput="app.renderCustomers()" required placeholder=" ">
+                            <label>بحث عن زبون</label>
+                        </div>
+                        <div id="customers-list" class="list-container"></div>
+                    </div>
+                </div>
+
+                <div id="customer-details-view" class="hidden">
+                    <button class="btn-3d secondary mb-4 w-auto px-4" onclick="app.closeCustomerView()">➔ رجوع</button>
+                    <div class="glass-card text-center mb-4 relative z-10">
+                        <h2 id="cd-name" class="glow-text text-xl mb-1">اسم الزبون</h2>
+                        <h3 class="text-white mb-4">الديون: <span id="cd-debt" class="danger-text font-bold">0</span></h3>
+                        <div class="grid-3 gap-2">
+                            <button class="btn-3d primary text-sm" onclick="app.openSaleFlow('cash')">بيع مباشر</button>
+                            <button class="btn-3d warning text-sm" onclick="app.openPayFlow()">تسديد</button>
+                            <button class="btn-3d danger text-sm" onclick="app.openSaleFlow('debt')">دين جديد</button>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-white mb-2 font-bold px-2">المعاملات السابقة</h3>
+                    <div id="customer-transactions" class="list-container"></div>
+                </div>
+            </div>
+
+            <!-- تبويبة 3: البيع المباشر -->
+            <div id="tab-directSale" class="tab-content hidden slide-up">
+                <div id="direct-sale-intro" class="glass-card mt-2">
+                    <h2 class="section-title">بيع مباشر</h2>
+                    <div class="input-container mb-4">
+                        <input type="text" id="ds-buyer-name" required placeholder=" ">
+                        <label>اسم المشتري (اختياري)</label>
+                    </div>
+                    <button class="btn-3d w-full" onclick="app.startDirectSale()">التالي</button>
+                </div>
+            </div>
+
+            <!-- تبويبة 4: الأرباح -->
+            <div id="tab-profits" class="tab-content hidden slide-up">
+                <div class="glass-card mt-2 text-center mb-4">
+                    <h2 class="text-white mb-2">الأرباح الكلية (آخر 30 يوم)</h2>
+                    <h1 id="total-profit-val" class="glow-text text-3xl font-bold">0</h1>
+                </div>
+                <div class="glass-card">
+                    <h2 class="section-title">تفاصيل أرباح المواد</h2>
+                    <div id="profits-list" class="list-container mt-3"></div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- التبويبات السفلية -->
+        <nav class="bottom-nav glass-panel">
+            <div class="nav-item active" onclick="app.switchTab('inventory', this)">
+                <div class="nav-icon">📦</div><span class="nav-text">المخزون</span>
+            </div>
+            <div class="nav-item" onclick="app.switchTab('customers', this)">
+                <div class="nav-icon">👥</div><span class="nav-text">الزبائن</span>
+            </div>
+            <div class="nav-item" onclick="app.switchTab('directSale', this)">
+                <div class="nav-icon">🛒</div><span class="nav-text">بيع مباشر</span>
+            </div>
+            <div class="nav-item" onclick="app.switchTab('profits', this)">
+                <div class="nav-icon">💰</div><span class="nav-text">الأرباح</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- نافذة التسديد -->
+    <div id="modal-pay" class="modal-overlay hidden relative z-50">
+        <div class="glass-card modal-box slide-up">
+            <h2 class="glow-text mb-2">تسديد مبلغ</h2>
+            <p class="text-gray mb-3 border-b border-gray-600 pb-2">الباقي: <span id="pay-rem-debt" class="font-bold text-white"></span></p>
+            <div class="input-container mb-3"><input type="number" id="pay-amount" required placeholder=" "><label>المبلغ المدفوع</label></div>
+            <div class="input-container mb-4"><input type="text" id="pay-notes" required placeholder=" "><label>ملاحظات (اختياري)</label></div>
+            <div class="grid-2 gap-3">
+                <button class="btn-3d success" onclick="app.processPayment()">حفظ وطباعة</button>
+                <button class="btn-3d secondary" onclick="app.closeModal('modal-pay')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة المبيعات -->
+    <div id="modal-sale" class="modal-overlay hidden relative z-50">
+        <div class="glass-card modal-box slide-up max-h-sale-modal">
+            <h2 id="sale-modal-title" class="glow-text mb-4">نافذة البيع</h2>
+            <div id="sale-items-container" class="mb-4"></div>
+            <button class="btn-3d info btn-sm w-full mb-4" onclick="app.addSaleRow()">+ مادة أخرى</button>
+            
+            <div class="glass-panel p-3 rounded-xl mb-4 text-white">
+                <div class="flex justify-between font-bold text-lg mb-2"><span>المجموع الكلي:</span><span id="sale-total">0</span></div>
+                <div id="sale-debt-options" class="hidden border-t-line pt-3 mt-2">
+                    <p class="mb-2 text-sm text-[#ddd]">هل القائمة جميعها دين أم يدفع قسم؟</p>
+                    <div class="input-container mb-2 mt-3 text-sm">
+                        <input type="number" id="sale-paid-amount" oninput="app.calcSaleDebtRemaining()" required placeholder=" ">
+                        <label>المبلغ المدفوع (إن وجد)</label>
+                    </div>
+                    <div class="flex justify-between mt-2 text-sm"><span>المتبقي للإضافة كدين:</span><span id="sale-debt-rem" class="font-bold text-[#ef4444]">0</span></div>
+                </div>
+            </div>
+            
+            <div class="grid-2 gap-3">
+                <button class="btn-3d success" onclick="app.processSale()">تأكيد العملية</button>
+                <button class="btn-3d secondary" onclick="app.closeModal('modal-sale')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الإيصال -->
+    <div id="modal-receipt" class="modal-overlay hidden relative z-50">
+        <div class="glass-card modal-box slide-up text-center">
+            <div class="text-4xl mb-2">✅</div>
+            <h2 class="glow-text mb-4">تمت العملية بنجاح</h2>
+            <div class="grid-2 gap-3 mb-3">
+                <button class="btn-3d info" onclick="app.printCurrentReceipt()">🖨️ طباعة</button>
+                <button class="btn-3d success" onclick="app.shareWhatsappCurrent()">📱 واتساب</button>
+            </div>
+            <button class="btn-3d secondary w-full" onclick="app.closeModal('modal-receipt')">إغلاق وتفريغ الصفحة</button>
+        </div>
+    </div>
+
+    <!-- التعديل المادة -->
+    <div id="modal-edit-item" class="modal-overlay hidden relative z-50">
+        <div class="glass-card modal-box slide-up">
+            <h2 class="glow-text mb-3">تعديل المادة</h2>
+            <div class="input-container mb-3"><input type="text" id="edit-inv-name" required placeholder=" "><label>اسم المادة</label></div>
+            <div class="grid-2 gap-3 mb-3">
+                <div class="input-container"><input type="number" id="edit-inv-buy" required placeholder=" "><label>سعر الشراء</label></div>
+                <div class="input-container"><input type="number" id="edit-inv-sell" required placeholder=" "><label>سعر البيع</label></div>
+            </div>
+            <div class="input-container mb-4"><input type="number" id="edit-inv-qty" required placeholder=" "><label>الكمية</label></div>
+            <div class="grid-2 gap-3">
+                <button class="btn-3d success" onclick="app.saveEditItem()">حفظ</button>
+                <button class="btn-3d secondary" onclick="app.closeModal('modal-edit-item')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- التعديل زبون -->
+    <div id="modal-edit-customer" class="modal-overlay hidden relative z-50">
+        <div class="glass-card modal-box slide-up">
+            <h2 class="glow-text mb-3">تعديل زبون</h2>
+            <div class="input-container mb-3"><input type="text" id="edit-cust-name" required placeholder=" "><label>اسم الزبون</label></div>
+            <div class="input-container mb-3"><input type="text" id="edit-cust-phone" oninput="app.formatPhone(this)" required placeholder=" "><label>رقم الزبون</label></div>
+            <div class="grid-2 gap-3">
+                <button class="btn-3d success" onclick="app.saveEditCustomer()">حفظ</button>
+                <button class="btn-3d secondary" onclick="app.closeModal('modal-edit-customer')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/script.js"></script>
+</body>
+</html>
